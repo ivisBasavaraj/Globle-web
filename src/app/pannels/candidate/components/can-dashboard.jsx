@@ -1,0 +1,31 @@
+// CANDIDATE DASHBOARD
+
+import SectionCandidateOverview from "../sections/dashboard/section-can-overview";
+import CompleteProfileCard from "../sections/dashboard/section-can-profile";
+import { useEffect } from "react";
+import { loadScript } from "../../../../globals/constants";
+
+function CanDashboardPage () {
+    useEffect(()=>{
+        loadScript("js/custom.js")
+    })
+
+    return (
+        <>
+            <div className="twm-right-section-panel site-bg-gray">
+                
+                <SectionCandidateOverview />
+
+                <div className="twm-pro-view-chart-wrap">
+                    <div className="row">
+                        <div className="col-xl-12 col-lg-12 col-md-12 mb-4">
+                            < CompleteProfileCard/>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </>
+    )
+}
+
+export default CanDashboardPage;

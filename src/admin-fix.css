@@ -1,0 +1,31 @@
+/* Admin Panel Click Fix */
+#sidebar-admin-wraper a,
+#sidebar-admin-wraper button,
+#header-admin a,
+#header-admin button,
+.content-admin-main a,
+.content-admin-main button {
+    pointer-events: auto !important;
+    cursor: pointer !important;
+    z-index: 1 !important;
+}
+
+/* Ensure admin nav items are clickable */
+.admin-nav ul li a {
+    display: block !important;
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 10 !important;
+}
+
+/* Fix for dropdown menus */
+.sub-menu {
+    pointer-events: auto !important;
+}
+
+/* Fix for admin content area */
+.content-admin-main {
+    pointer-events: auto !important;
+    position: relative !important;
+    z-index: 1 !important;
+}
