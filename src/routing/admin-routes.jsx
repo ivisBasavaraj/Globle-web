@@ -1,6 +1,7 @@
 
 import { Route, Routes } from "react-router-dom";
 import { admin } from "../globals/route-names";
+import AdminLogin from "../app/pannels/admin/components/admin-login";
 import AdminDashboardPage from "../app/pannels/admin/components/admin-dashboard";
 import AdminCandidates from "../app/pannels/admin/components/admin-candidates";
 import AdminCandidateAddEdit from "../app/pannels/admin/components/admin-candidate-add";
@@ -16,6 +17,7 @@ import EmployerDetails from "../app/pannels/admin/components/adminEmployerDetail
 function AdminRoutes() {
     return (
 			<Routes>
+				<Route path={admin.INITIAL} element={<AdminLogin />} />
 				<Route path={admin.DASHBOARD} element={<AdminDashboardPage />} />
 				<Route path={admin.CAN_MANAGE} element={<AdminEmployersAllRequest />} />
 				<Route path={admin.CAN_APPROVE} element={<AdminEmployersApproved />} />

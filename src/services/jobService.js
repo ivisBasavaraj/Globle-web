@@ -13,7 +13,7 @@ export const jobService = {
       if (response.data.success) {
         return {
           success: true,
-          jobs: response.data.data,
+          jobs: response.data.jobs || response.data.data,
           pagination: response.data.pagination,
         };
       }
@@ -38,7 +38,7 @@ export const jobService = {
       if (response.data.success) {
         return {
           success: true,
-          jobs: response.data.data,
+          jobs: response.data.jobs || response.data.data,
           pagination: response.data.pagination,
         };
       }

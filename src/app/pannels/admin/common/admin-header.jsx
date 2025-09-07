@@ -1,7 +1,18 @@
 
+import { useState, useEffect } from "react";
 import JobZImage from "../../../common/jobz-img";
+import authService from "../../../../services/authService";
 
 function AdminHeaderSection(props) {
+    const [adminUser, setAdminUser] = useState(null);
+
+    useEffect(() => {
+        // Get admin user data from localStorage
+        const storedUser = authService.getStoredUser();
+        if (storedUser && storedUser.role === 'admin') {
+            setAdminUser(storedUser);
+        }
+    }, []);
     return (
         <>
             <header id="header-admin-wrap" className="header-admin-fixed">
@@ -83,13 +94,37 @@ function AdminHeaderSection(props) {
                                     <div className="dashboard-user-section">
                                         <div className="listing-user">
                                             <div className="dropdown">
-                                                {/* <a href="#" className="dropdown-toggle" id="ID-ACCOUNT_dropdown" data-bs-toggle="dropdown"> */}
-                                                    <div className="">
-                                                        <span>
-                                                            <JobZImage src="images/user-avtar/pic4.jpg" alt="" />
+                                                <a href="#" className="dropdown-toggle" id="ID-ACCOUNT_dropdown" data-bs-toggle="dropdown">
+                                                    <div className="user-info">
+                                                        <span className="user-avatar">
+                                                            <JobZImage 
+                                                                src={adminUser?.profilePicture || "images/user-avtar/pic4.jpg"} 
+                                                                alt={adminUser?.name || "Admin"} 
+                                                            />
+                                                        </span>
+                                                        <span className="user-name">
+                                                            {adminUser?.name || 'Admin'}
                                                         </span>
                                                     </div>
-                                                {/* </a> */}
+                                                </a>
+                                                <div className="dropdown-menu" aria-labelledby="ID-ACCOUNT_dropdown">
+                                                    <ul>
+                                                        <li><a href="#"><i className="fa fa-user" />Profile</a></li>
+                                                        <li><a href="#"><i className="fa fa-cog" />Settings</a></li>
+                                                        <li>
+                                                            <a 
+                                                                href="#" 
+                                                                onClick={(e) => {
+                                                                    e.preventDefault();
+                                                                    authService.logout();
+                                                                    window.location.href = '/admin-login';
+                                                                }}
+                                                            >
+                                                                <i className="fa fa-sign-out-alt" />Logout
+                                                            </a>
+                                                        </li>
+                                                    </ul>
+                                                </div>
                                             </div>
                                         </div>
                                     </div>

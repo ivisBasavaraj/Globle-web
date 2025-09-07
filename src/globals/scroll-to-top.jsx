@@ -6,15 +6,17 @@ const ScrollToTop = () => {
   const { pathname } = useLocation();
   
   useEffect(() => {
+    try {
+      document.documentElement.scrollTo({
+        top: 0,
+        left: 0,
+        behavior: "instant"
+      });
 
-    document.documentElement.scrollTo({
-      top: 0,
-      left: 0,
-      behavior: "instant"
-    });
-
-    applyDefaultSkinStyle();
-
+      applyDefaultSkinStyle();
+    } catch (error) {
+      console.warn('Error in ScrollToTop:', error);
+    }
   }, [pathname]);
   
   return null;

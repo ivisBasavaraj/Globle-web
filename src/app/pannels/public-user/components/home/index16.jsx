@@ -8,9 +8,15 @@ import { loadScript, updateSkinStyle } from "../../../../../globals/constants";
 
 function Home16Page() {
     useEffect(() => {
-        updateSkinStyle("8", false, false)
-        loadScript("js/custom.js")
-    })
+        try {
+            updateSkinStyle("8", false, false);
+            loadScript("js/custom.js").catch(error => {
+                console.warn('Failed to load custom.js:', error);
+            });
+        } catch (error) {
+            console.warn('Error in useEffect:', error);
+        }
+    }, [])
 
     return (
 			<>

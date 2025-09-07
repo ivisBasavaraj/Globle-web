@@ -1,7 +1,7 @@
 import processLogin from "../../form-processing/login";
 import { formType } from "../../../globals/constants";
 import { useNavigate } from "react-router-dom";
-import { canRoute, candidate, empRoute, employer, adminRoute, admin } from "../../../globals/route-names";
+import { canRoute, candidate, empRoute, employer } from "../../../globals/route-names";
 import { useState } from "react";
 
 function SignInPopup() {
@@ -9,7 +9,6 @@ function SignInPopup() {
     const navigate = useNavigate();
     const [canusername, setCanUsername] = useState('');
     const [empusername, setEmpUsername] = useState('');
-    const [adminusername, setAdminUsername] = useState('');
     const [password, setPassword] = useState('');
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
@@ -46,21 +45,7 @@ function SignInPopup() {
         loginEmployer();
     }
 
-    const handleAdminLogin = (event) => {
-        event.preventDefault();
-        
-        // Client-side validation
-        if (!adminusername.trim()) {
-            setError('Email is required');
-            return;
-        }
-        if (!password.trim()) {
-            setError('Password is required');
-            return;
-        }
-        
-        loginAdmin();
-    }
+
 
     const loginCandidate = async () => {
         setLoading(true);
@@ -104,26 +89,7 @@ function SignInPopup() {
         );
     }
 
-    const loginAdmin = async () => {
-        setLoading(true);
-        setError('');
-        
-        await processLogin(
-            {
-                type: formType.LOGIN_ADMIN,
-                username: adminusername,
-                password: password
-            },
-            (result) => {
-                setLoading(false);
-                if (result.success) {
-                    moveToAdmin();
-                } else {
-                    setError(result.message || 'Login failed');
-                }
-            }
-        );
-    }
+
 
     const moveToCandidate = () => {
         navigate(canRoute(candidate.DASHBOARD));
@@ -133,9 +99,7 @@ function SignInPopup() {
         navigate(empRoute(employer.DASHBOARD));
     }
 
-    const moveToAdmin = () => {
-        navigate(adminRoute(admin.DASHBOARD));
-    }
+
 
     return (
 			<>
@@ -188,19 +152,6 @@ function SignInPopup() {
 											>
 												<i className="fas fa-building" />
 												Employer
-											</button>
-										</li>
-
-										{/*Login Admin*/}
-										<li className="nav-item">
-											<button
-												className="nav-link"
-												data-bs-toggle="tab"
-												data-bs-target="#login-Admin"
-												type="button"
-											>
-												<i className="fas fa-user-shield" />
-												Admin
 											</button>
 										</li>
 
@@ -393,78 +344,7 @@ function SignInPopup() {
 											</div>
 										</form>
 
-										{/*Login Admin Content*/}
-										<form
-											onSubmit={handleAdminLogin}
-											noValidate
-											className="tab-pane fade"
-											id="login-Admin"
-										>
-											{error && (
-												<div className="alert alert-danger" role="alert">
-													{error}
-												</div>
-											)}
-											<div className="row">
-												<div className="col-lg-12">
-													<div className="form-group mb-3">
-														<input
-															name="username"
-															type="email"
-															className="form-control"
-															placeholder="Email*"
-															value={adminusername}
-															onChange={(event) => {
-																setAdminUsername(event.target.value);
-															}}
-														/>
-													</div>
-												</div>
 
-												<div className="col-lg-12">
-													<div className="form-group mb-3">
-														<input
-															name="password"
-															type="password"
-															className="form-control"
-															placeholder="Password*"
-															value={password}
-															onChange={(event) => {
-																setPassword(event.target.value);
-															}}
-														/>
-													</div>
-												</div>
-
-												<div className="col-lg-12">
-													<div className="form-group mb-3">
-														<div className=" form-check">
-															<input
-																type="checkbox"
-																className="form-check-input"
-																id="Password5"
-															/>
-															<label
-																className="form-check-label rem-forgot"
-																htmlFor="Password5"
-															>
-																<a href="/forgot-password">Forgot Password</a>
-															</label>
-														</div>
-													</div>
-												</div>
-
-												<div className="col-md-12">
-													<button
-														type="submit"
-														className="site-button"
-														disabled={loading}
-													>
-														{loading ? 'Logging in...' : 'Log in'}
-													</button>
-												</div>
-											</div>
-										</form>
 									</div>
 								</div>
 							</div>

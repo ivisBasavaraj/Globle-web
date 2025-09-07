@@ -16,8 +16,12 @@ const api = axios.create({
 api.interceptors.request.use(
   (config) => {
     const token = localStorage.getItem('token');
-    if (token) {
+    if (token && token.length < 4000) { // Prevent oversized headers
       config.headers.Authorization = `Bearer ${token}`;
+    } else if (token && token.length >= 4000) {
+      console.warn('Token too large, clearing storage');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
     }
     return config;
   },
@@ -37,6 +41,12 @@ api.interceptors.response.use(
       localStorage.removeItem('token');
       localStorage.removeItem('user');
       window.location.href = '/';
+    } else if (error.response?.status === 431) {
+      // Request headers too large
+      console.warn('Request headers too large, clearing storage');
+      localStorage.removeItem('token');
+      localStorage.removeItem('user');
+      window.location.reload();
     }
     return Promise.reject(error);
   }

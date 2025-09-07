@@ -4,6 +4,8 @@ import { loadScript } from "../../../../globals/constants";
 
 import { useAuth } from "../../../../hooks/useAuth";
 import { userService } from "../../../../services/userService";
+import { uploadService } from "../../../../services/uploadService";
+import { validateImageSize } from "../../../../utils/imageUtils";
 
 function EmpCompanyProfilePage() {
     const { user } = useAuth();
@@ -34,6 +36,8 @@ function EmpCompanyProfilePage() {
     const [loading, setLoading] = useState(true);
     const [profileImage, setProfileImage] = useState(null);
     const [bannerImage, setBannerImage] = useState(null);
+    const [profileImageFile, setProfileImageFile] = useState(null);
+    const [bannerImageFile, setBannerImageFile] = useState(null);
 
     useEffect(() => {
         loadScript("js/custom.js");
@@ -69,6 +73,14 @@ function EmpCompanyProfilePage() {
                     contactMobile: userData.meta?.contactMobile || '',
                     alternateContact: userData.meta?.alternateContact || ''
                 });
+                
+                // Set existing images
+                if (userData.meta?.profileImage) {
+                    setProfileImage(`http://localhost:5000${userData.meta.profileImage}`);
+                }
+                if (userData.meta?.bannerImage) {
+                    setBannerImage(`http://localhost:5000${userData.meta.bannerImage}`);
+                }
             }
         }
         setLoading(false);
@@ -82,6 +94,11 @@ function EmpCompanyProfilePage() {
     const handleProfileImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            if (!validateImageSize(file)) {
+                alert('Image size must be less than 2MB');
+                return;
+            }
+            setProfileImageFile(file);
             const reader = new FileReader();
             reader.onload = (e) => setProfileImage(e.target.result);
             reader.readAsDataURL(file);
@@ -91,6 +108,11 @@ function EmpCompanyProfilePage() {
     const handleBannerImageChange = (e) => {
         const file = e.target.files[0];
         if (file) {
+            if (!validateImageSize(file)) {
+                alert('Image size must be less than 2MB');
+                return;
+            }
+            setBannerImageFile(file);
             const reader = new FileReader();
             reader.onload = (e) => setBannerImage(e.target.result);
             reader.readAsDataURL(file);
@@ -101,22 +123,59 @@ function EmpCompanyProfilePage() {
         e.preventDefault();
         setLoading(true);
         
-        const result = await userService.updateUser(user.id, {
-            mobile: profile.phone,
-            hasBasicInfo: true,
-            meta: {
-                ...profile,
-                companyName: profile.companyName,
-                profileImage,
-                bannerImage
+        try {
+            let profileImageUrl = null;
+            let bannerImageUrl = null;
+
+            // Upload profile image if selected
+            if (profileImageFile) {
+                const profileUpload = await uploadService.uploadImage(profileImageFile, 'profile');
+                if (profileUpload.success) {
+                    profileImageUrl = profileUpload.data.url;
+                } else {
+                    alert('Failed to upload profile image: ' + profileUpload.message);
+                    setLoading(false);
+                    return;
+                }
             }
-        });
-        
-        if (result.success) {
-            alert('Profile updated successfully! Please wait for admin approval to post jobs.');
-        } else {
-            alert('Failed to update profile: ' + result.message);
+
+            // Upload banner image if selected
+            if (bannerImageFile) {
+                const bannerUpload = await uploadService.uploadImage(bannerImageFile, 'banner');
+                if (bannerUpload.success) {
+                    bannerImageUrl = bannerUpload.data.url;
+                } else {
+                    alert('Failed to upload banner image: ' + bannerUpload.message);
+                    setLoading(false);
+                    return;
+                }
+            }
+
+            const updateData = {
+                mobile: profile.phone,
+                hasBasicInfo: true,
+                meta: {
+                    ...profile,
+                    companyName: profile.companyName,
+                    ...(profileImageUrl && { profileImage: profileImageUrl }),
+                    ...(bannerImageUrl && { bannerImage: bannerImageUrl })
+                }
+            };
+
+            const result = await userService.updateUser(user.id, updateData);
+            
+            if (result.success) {
+                alert('Profile updated successfully! Please wait for admin approval to post jobs.');
+                // Reset file inputs
+                setProfileImageFile(null);
+                setBannerImageFile(null);
+            } else {
+                alert('Failed to update profile: ' + result.message);
+            }
+        } catch (error) {
+            alert('Error updating profile: ' + error.message);
         }
+        
         setLoading(false);
     };
 
@@ -144,7 +203,7 @@ function EmpCompanyProfilePage() {
 								<div className="form-group">
 									<div className="dashboard-profile-pic">
 										<div className="dashboard-profile-photo">
-											<JobZImage src={profileImage || "images/jobs-company/pic1.jpg"} alt="Company Logo" />
+											<img src={profileImage || "/assets/images/jobs-company/pic1.jpg"} alt="Company Logo" style={{width: '100px', height: '100px', objectFit: 'cover'}} />
 											<div className="upload-btn-wrapper">
 												<div id="upload-image-grid" />
 												<button 

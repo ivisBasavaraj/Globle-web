@@ -1,528 +1,124 @@
-
 import JobZImage from "../../../../common/jobz-img";
 import { NavLink } from "react-router-dom";
 import { publicUser } from "../../../../../globals/route-names";
 import SectionPagination from "../common/section-pagination";
+import { useState, useEffect } from "react";
+import { jobService } from "../../../../../services/jobService";
 
 function SectionJobsGrid() {
+    const [jobs, setJobs] = useState([]);
+    const [loading, setLoading] = useState(true);
+    const [error, setError] = useState('');
+    const [pagination, setPagination] = useState({});
+
+    useEffect(() => {
+        fetchJobs();
+    }, []);
+
+    const fetchJobs = async () => {
+        try {
+            setLoading(true);
+            const result = await jobService.getJobs({ limit: 12, page: 1 });
+            
+            if (result.success) {
+                setJobs(result.jobs || []);
+                setPagination(result.pagination || {});
+                setError('');
+            } else {
+                setError(result.message || 'Failed to fetch jobs');
+                setJobs([]);
+            }
+        } catch (err) {
+            setError('Network error occurred while fetching jobs');
+            console.error('Jobs fetch error:', err);
+            setJobs([]);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const formatSalary = (salaryMin, salaryMax) => {
+        if (!salaryMin && !salaryMax) return 'Salary not specified';
+        if (salaryMin && salaryMax) return `₹${salaryMin} - ₹${salaryMax}`;
+        if (salaryMin) return `₹${salaryMin}+`;
+        return `Up to ₹${salaryMax}`;
+    };
+
+    if (loading) {
+        return (
+            <div className="text-center py-5">
+                <div className="spinner-border text-primary" role="status">
+                    <span className="visually-hidden">Loading jobs...</span>
+                </div>
+            </div>
+        );
+    }
+
+    if (error) {
+        return (
+            <div className="alert alert-danger" role="alert">
+                <i className="fas fa-exclamation-triangle me-2"></i>
+                {error}
+            </div>
+        );
+    }
+
+    if (jobs.length === 0) {
+        return (
+            <div className="text-center py-5">
+                <i className="fas fa-briefcase fa-3x text-muted mb-3"></i>
+                <h5>No jobs available</h5>
+                <p className="text-muted">Check back later for new opportunities!</p>
+            </div>
+        );
+    }
+
     return (
-			<>
-				<div className="row">
-					{/*Block one*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic1.jpg" alt="#" />
-							</div>
+        <>
+            <div className="row">
+                {jobs.map((job) => (
+                    <div key={job._id} className="col-lg-6 col-md-12 m-b30">
+                        <div className="twm-jobs-grid-style1">
+                            <div className="twm-media">
+                                <JobZImage src="images/jobs-company/pic1.jpg" alt={job.company} />
+                            </div>
 
-							{/* <span className="twm-job-post-duration">1 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-green">New</span>
-							</div>
+                            <div className="twm-jobs-category green">
+                                <span className={job.isPublished ? "twm-bg-green" : "twm-bg-golden"}>
+                                    {job.isPublished ? "Active" : "Draft"}
+                                </span>
+                            </div>
 
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4>Senior Web Developer</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp;Chennai
-								</div>
-							</div>
+                            <div className="twm-mid-content">
+                                <NavLink to={`${publicUser.jobs.DETAIL1}/${job._id}`} className="twm-job-title">
+                                    <h4>{job.title}</h4>
+                                </NavLink>
+                                <div className="twm-job-address">
+                                    <i className="feather-map-pin" />
+                                    &nbsp;{job.location || 'Location not specified'}
+                                </div>
+                            </div>
 
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block two*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic2.jpg" alt="#" />
-							</div>
-
-							{/* <span className="twm-job-post-duration">15 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-brown">Intership</span>
-							</div>
-
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4>Senior Rolling Stock Technician</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp; Bengaluru
-								</div>
-							</div>
-
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block three*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic3.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">6 Month ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-purple">Fulltime</span>
-							</div>
-
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4 className="twm-job-title">IT Department Manager</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp;Chennai
-								</div>
-							</div>
-
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Four*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic4.jpg" alt="#" />
-							</div>
-
-							{/* <span className="twm-job-post-duration">2 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-sky">Freelancer</span>
-							</div>
-
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4 className="twm-job-title">Art Production Specialist</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp; Bengaluru
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Five*/}
-					<div className="masonry-item col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic5.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">1 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-golden">Temporary</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4 className="twm-job-title">
-										Recreation &amp; Fitness Worker
-									</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp; Hyderabad
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Six*/}
-					<div className="masonry-item col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic1.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">1 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-green">New</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4>Senior Web Designer , Developer</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp; Bengaluru
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Seven*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic1.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">1 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-green">New</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4>Senior Web Designer , Developer</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp; Hyderabad
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Eight*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic2.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">15 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-brown">Intership</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4>Senior Rolling Stock Technician</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp;Bengaluru
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block Nine*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic3.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">6 Month ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-purple">Fulltime</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4 className="twm-job-title">IT Department Manager</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp;Hyderabad
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					{/*Block ten*/}
-					<div className="col-lg-6 col-md-12 m-b30">
-						<div className="twm-jobs-grid-style1">
-							<div className="twm-media">
-								<JobZImage src="images/jobs-company/pic4.jpg" alt="#" />
-							</div>
-							{/* <span className="twm-job-post-duration">2 days ago</span> */}
-							<div className="twm-jobs-category green">
-								<span className="twm-bg-sky">Freelancer</span>
-							</div>
-							<div className="twm-mid-content">
-								<NavLink to={publicUser.jobs.DETAIL1} className="twm-job-title">
-									<h4 className="twm-job-title">Art Production Specialist</h4>
-								</NavLink>
-								{/* <p className="twm-job-address">
-									Join our innovative startup as a senior web designer working
-									on cutting-edge projects...
-								</p> */}
-								<div className="twm-job-address">
-									<i className="feather-map-pin" />
-									&nbsp;Bengaluru
-								</div>
-							</div>
-							<div className="twm-right-content twm-job-right-group">
-								<div className="twm-salary-and-apply mb-2">
-									<div className="twm-jobs-amount">
-										₹ 4.25-5.5 <span>L.P.A</span>
-									</div>
-
-									{/* Vacancies as plain text */}
-									<span className="vacancy-text">Vacancies: 4</span>
-								</div>
-
-								{/* Posted by + Apply Now on same line */}
-								<div className="d-flex align-items-center justify-content-between">
-									<h6 className="twm-job-address posted-by-company mb-0">
-										Posted by Company
-									</h6>
-
-									<NavLink
-										to="/job-detail/1"
-										className="btn btn-sm apply-now-button"
-									>
-										Apply Now
-									</NavLink>
-								</div>
-							</div>
-						</div>
-					</div>
-				</div>
-				<SectionPagination />
-			</>
-		);
+                            <div className="twm-right-content twm-job-right-group">
+                                <div className="twm-salary-and-apply mb-2">
+                                    <div className="twm-jobs-amount">
+                                        {formatSalary(job.salaryMin, job.salaryMax)} <span>/ Month</span>
+                                    </div>
+                                    <NavLink to={`${publicUser.jobs.DETAIL1}/${job._id}`} className="twm-jobs-browse site-text-primary">
+                                        Apply Now
+                                    </NavLink>
+                                </div>
+                                <div className="twm-job-company-name">
+                                    <span>{job.company}</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                ))}
+            </div>
+            <SectionPagination />
+        </>
+    )
 }
 
 export default SectionJobsGrid;

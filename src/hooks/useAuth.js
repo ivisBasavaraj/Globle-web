@@ -31,10 +31,13 @@ export const AuthProvider = ({ children }) => {
           }
         }
       } catch (error) {
-        console.error('Auth initialization error:', error);
-        authService.logout();
-        setUser(null);
-        setIsAuthenticated(false);
+        console.warn('Auth initialization error:', error);
+        // Don't clear auth on network errors, only on auth errors
+        if (error.response?.status === 401) {
+          authService.logout();
+          setUser(null);
+          setIsAuthenticated(false);
+        }
       } finally {
         setLoading(false);
       }
